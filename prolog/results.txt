@@ -1,0 +1,77 @@
+======================================================================
+HASIL PENGUJIAN COMPETENCY QUESTIONS (CQ1 - CQ8) - MODEL SWI-PROLOG
+Domain: Legalitas Kayu dan Rantai Kustodi SVLK (Kelompok 13)
+======================================================================
+
+[STATISTIK MODEL PROLOG] Jumlah Kelas: 27 | Jumlah Individu: 59
+
+--- CQ1 (Fakta): Sertifikat Pemegang Izin Hutan & Masa Berlakunya ---
+  Pelaku: pt_rimba_borneo | Sertifikat: sert_slk_001 (SLK-MUTU-001/2024) | Masa Berlaku: 2027-03-01 | Status: aktif
+  Pelaku: pt_hutan_riau | Sertifikat: sert_slk_002 (SLK-TUV-002/2022) | Masa Berlaku: 2025-06-15 | Status: kedaluwarsa
+  [Contoh query spesifik pt_rimba_borneo]:
+    -> sert_slk_001 (SLK-MUTU-001/2024), berlaku s.d. 2027-03-01 [aktif]
+
+--- CQ2 (Fakta): Dokumen Angkutan Penyerta Batch Kayu ---
+  Batch: kb_meranti_01 | Dokumen: skshhk_001 (SKSHHK - SKSHHK-KT-2026-001)
+  Batch: ko_meranti_01 | Dokumen: skshhko_001 (SKSHHKO - SKSHHKO-SMD-2026-014)
+  Batch: kb_jati_01 | Dokumen: dkp_001 (DKP - DKP-JTG-2026-009)
+  Batch: ko_jati_01 | Dokumen: sakr_001 (SAKR - SAKR-SLO-2026-021)
+  Batch: kb_ramin_01 | Dokumen: dkp_002 (DKP - DKP-KLB-2026-004)
+  Batch: ko_ramin_01 | Dokumen: skshhko_002 (SKSHHKO - SKSHHKO-PTK-2026-007)
+  Batch: ko_campuran_01 | Dokumen: skshhko_003 (SKSHHKO - SKSHHKO-RIU-2026-011)
+
+--- CQ3 (Inferensi - Rekursif): Asal Hutan Produk Ekspor & Jalur Angkut ---
+  Produk: produk_panel_meranti_01 -> Asal Hutan: [hutan_negara_kaltim_01]
+  Produk: produk_meja_jati_01 -> Asal Hutan: [hutan_hak_jateng_01,hutan_negara_kaltim_01]
+  Produk: produk_lantai_ramin_01 -> Asal Hutan: [hutan_hak_kalbar_01]
+  Produk: produk_kerajinan_01 -> Asal Hutan: [TIDAK DITEMUKAN]
+  Produk: produk_kursi_campuran_01 -> Asal Hutan: [hutan_hak_jateng_01]
+  [Jalur Pengangkutan 6 Simpul (tpn_kaltim_01 -> pelabuhan_tanjung_emas)]:
+    -> (6 simpul): [tpn_kaltim_01,tpk_hutan_kaltim,tpk_antara_mahakam,tpt_samarinda,gudang_jepara,pelabuhan_tanjung_emas]
+
+--- CQ4 (Inferensi - Validasi Rantai Rekursif): Produk Ekspor Rantai Legal ---
+  [LEGAL PENUH]:
+    + produk_panel_meranti_01
+    + produk_meja_jati_01
+  [TIDAK LEGAL / GAGAL VALIDASI RANTAI]:
+    - produk_lantai_ramin_01
+    - produk_kerajinan_01
+    - produk_kursi_campuran_01
+
+--- CQ5 (Inferensi, Pengecualian): Kelayakan Deklarasi Mandiri (DKP) ---
+  [BOLEH DEKLARASI MANDIRI]:
+    + kth_jati_makmur
+    + ud_kayu_rakyat
+  [TIDAK BOLEH DEKLARASI MANDIRI]:
+    - kth_ramin_barat | Alasan: [Memasok batch yang memuat spesies CITES]
+    - kth_sengketa_jatim | Alasan: [Status pembekuan izin / sengketa lahan]
+    - pt_ekspor_baru | Alasan: [Bukan kategori pemasok/pedagang hutan hak (default kelas = false)]
+    - pt_ekspor_nusantara | Alasan: [Bukan kategori pemasok/pedagang hutan hak (default kelas = false)]
+    - pt_ekspor_tunas | Alasan: [Bukan kategori pemasok/pedagang hutan hak (default kelas = false)]
+    - pt_furniture_jepara | Alasan: [Bukan kategori pemasok/pedagang hutan hak (default kelas = false)]
+    - pt_hutan_riau | Alasan: [Bukan kategori pemasok/pedagang hutan hak (default kelas = false)]
+    - pt_rimba_borneo | Alasan: [Bukan kategori pemasok/pedagang hutan hak (default kelas = false)]
+    - pt_sawmill_samarinda | Alasan: [Bukan kategori pemasok/pedagang hutan hak (default kelas = false)]
+
+--- CQ6 (Inferensi, Pengecualian): Batch Memuat Spesies CITES ---
+  Batch: kb_gaharu_01 (HS 1211.90) | Spesies CITES: [spesies_gaharu] -> Deklarasi Mandiri TIDAK BERLAKU
+  Batch: kb_ramin_01 (HS 4403.49) | Spesies CITES: [spesies_ramin] -> Deklarasi Mandiri TIDAK BERLAKU
+  Batch: ko_ramin_01 (HS 4407.29) | Spesies CITES: [spesies_ramin] -> Deklarasi Mandiri TIDAK BERLAKU
+  Batch: produk_lantai_ramin_01 (HS 4409.29) | Spesies CITES: [spesies_ramin] -> Deklarasi Mandiri TIDAK BERLAKU
+
+--- CQ7 (Informasi Tidak Lengkap - NAF \+): Batch Asal-Usul Tidak Pasti ---
+  Batch: kb_gaharu_01 | Alasan: [Tidak disertai dokumen angkutan/ekspor]
+  Batch: kb_misteri_01 | Alasan: [Asal hutan tidak tercatat atau tidak dapat dilacak dari hulu,Tidak disertai dokumen angkutan/ekspor]
+  Batch: ko_campuran_01 | Alasan: [Asal hutan tidak tercatat atau tidak dapat dilacak dari hulu]
+  Batch: produk_kerajinan_01 | Alasan: [Asal hutan tidak tercatat atau tidak dapat dilacak dari hulu,Tidak disertai dokumen angkutan/ekspor]
+  Batch: produk_kursi_campuran_01 | Alasan: [Salah satu cabang bahan hulu tidak memiliki asal hutan tercatat,Tidak disertai dokumen angkutan/ekspor]
+  Batch: produk_lantai_ramin_01 | Alasan: [Tidak disertai dokumen angkutan/ekspor]
+
+--- CQ8 (Informasi Tidak Lengkap - NAF \+): Status Syarat Dokumen Ekspor ---
+  [MEMENUHI SYARAT]:
+    + pt_furniture_jepara
+  [BELUM MEMENUHI SYARAT]:
+    - pt_ekspor_baru | Kekurangan: [Belum memiliki produk ekspor dengan seluruh rantai pasok legal,Tidak memiliki sertifikat S-Legalitas (informasi tidak tercatat)]
+    - pt_ekspor_nusantara | Kekurangan: [Belum memiliki produk ekspor dengan seluruh rantai pasok legal,Sertifikat S-Legalitas sudah kedaluwarsa]
+    - pt_ekspor_tunas | Kekurangan: [Belum memiliki produk ekspor dengan seluruh rantai pasok legal]
+
